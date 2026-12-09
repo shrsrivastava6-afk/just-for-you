@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Little Apology 💗</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: 24px; font-family: Arial, sans-serif; color: #593747;
+      background: linear-gradient(135deg, #ffe3ec, #fff3e8);
+    }
+    .card {
+      width: min(100%, 440px); padding: 34px 26px; text-align: center;
+      background: rgba(255,255,255,.88); border-radius: 24px;
+      box-shadow: 0 14px 40px rgba(130, 66, 92, .14);
+    }
+    .heart { font-size: 42px; margin-bottom: 10px; }
+    h1 { font-size: 27px; margin: 8px 0 14px; }
+    p { font-size: 17px; line-height: 1.6; }
+    .buttons { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    button {
+      border: 0; border-radius: 999px; padding: 12px 23px;
+      font-size: 16px; cursor: pointer; background: #e987a8; color: white;
+      transition: transform .15s ease, background .15s ease;
+    }
+    button:hover { transform: translateY(-2px); background: #d96f94; }
+    button.secondary { background: #f3dce5; color: #70485a; }
+    button.secondary:hover { background: #ebc8d7; }
+    #message { min-height: 78px; }
+    .small { font-size: 13px; color: #987887; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="heart">💗</div>
+    <h1 id="heading">Are you angry with me?</h1>
+    <p id="message">Be honest. I’m here to listen.</p>
+    <div class="buttons" id="buttons">
+      <button onclick="answerAngry(true)">Yes</button>
+      <button class="secondary" onclick="answerAngry(false)">No</button>
+    </div>
+    <div class="small">Made with a little love and a sincere apology.</div>
+  </main>
+
+  <script>
+    const heading = document.getElementById("heading");
+    const message = document.getElementById("message");
+    const buttons = document.getElementById("buttons");
+
+    function showButtons(items) {
+      buttons.innerHTML = "";
+      items.forEach(item => {
+        const button = document.createElement("button");
+        button.textContent = item.label;
+        if (item.secondary) button.className = "secondary";
+        button.addEventListener("click", item.action);
+        buttons.appendChild(button);
+      });
+    }
+
+    function answerAngry(isAngry) {
+      if (isAngry) {
+        heading.textContent = "I have something for you… 💌";
+        message.textContent = "A little message from me. Will you hear me out?";
+        showButtons([
+          { label: "Yes", action: showApology },
+          { label: "Not right now", secondary: true, action: () => {
+              heading.textContent = "That’s okay. 💗";
+              message.textContent = "Take the time you need. I’ll be ready to listen whenever you feel comfortable.";
+              showButtons([{ label: "Back", action: resetPage, secondary: true }]);
+            }
+          }
+        ]);
+      } else {
+        heading.textContent = "That makes me happy! 💗";
+        message.textContent = "Still, if I’ve upset you in any way, I’m sorry. You matter to me.";
+        showButtons([{ label: "Read my little note", action: showApology }]);
+      }
+    }
+
+    function showApology() {
+      heading.textContent = "I'm really sorry. 💗";
+      message.textContent = "I know you’re upset with me, and I’m sorry for my part in it. I never wanted to hurt you. I miss having things okay between us. If you’re comfortable, come home. I’ll be waiting. Please मान जाओ. ❤️";
+      showButtons([
+        { label: "Okay, let's talk", action: () => {
+            heading.textContent = "Thank you. ❤️";
+            message.textContent = "That means a lot. Let’s talk calmly, listen to each other, and make things better.";
+            showButtons([{ label: "Start again", action: resetPage, secondary: true }]);
+          }
+        },
+        { label: "I need some time", secondary: true, action: () => {
+            heading.textContent = "I understand. 💗";
+            message.textContent = "Take your time. I’m sorry, and I’ll respect the space you need.";
+            showButtons([{ label: "Back to start", action: resetPage, secondary: true }]);
+          }
+        }
+      ]);
+    }
+
+    function resetPage() {
+      heading.textContent = "Are you angry with me?";
+      message.textContent = "Be honest. I’m here to listen.";
+      showButtons([
+        { label: "Yes", action: () => answerAngry(true) },
+        { label: "No", secondary: true, action: () => answerAngry(false) }
+      ]);
+    }
+  </script>
+</body>
+</html>
