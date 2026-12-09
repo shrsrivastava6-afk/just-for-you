@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open This, Please 💌</title>
+<style>
+  :root { --pink:#ff6f9f; --deep:#873454; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; overflow-x:hidden; display:grid; place-items:center;
+    padding:24px 16px; font-family:"Trebuchet MS",Arial,sans-serif; color:var(--deep);
+    background:linear-gradient(135deg,#ffd6e5 0%,#ffe9d7 48%,#f9d9ff 100%);
+  }
+  .floaty { position:fixed; pointer-events:none; opacity:.65; z-index:0; animation:drift linear infinite; }
+  @keyframes drift { from{transform:translateY(110vh) rotate(0)} to{transform:translateY(-15vh) rotate(300deg)} }
+  .card {
+    position:relative; z-index:1; width:min(100%,470px); padding:30px 24px 26px;
+    text-align:center; border:2px solid rgba(255,255,255,.9); border-radius:30px;
+    background:rgba(255,255,255,.9); box-shadow:0 20px 60px rgba(154,65,105,.18);
+    animation:arrive .65s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes arrive { from{opacity:0;transform:translateY(18px) scale(.96)} to{opacity:1;transform:translateY(0) scale(1)} }
+  .topline { font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#c16b8b; font-weight:bold; }
+  .art { font-size:66px; line-height:1.2; margin:13px 0 8px; display:inline-block; animation:bob 2s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0) rotate(-4deg)} 50%{transform:translateY(-9px) rotate(4deg)} }
+  h1 { font-size:clamp(26px,7vw,34px); margin:8px 0 12px; color:#873454; }
+  p { font-size:17px; line-height:1.65; margin:0 auto; max-width:380px; }
+  .buttons { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:12px; margin-top:25px; min-height:48px; }
+  button {
+    border:0; border-radius:999px; padding:13px 21px; font-size:15px; font-weight:700;
+    cursor:pointer; color:white; background:linear-gradient(135deg,#ff78a5,#ed5d91);
+    box-shadow:0 7px 17px rgba(237,93,145,.23); transition:transform .18s,box-shadow .18s;
+  }
+  button:hover { transform:translateY(-3px) scale(1.03); box-shadow:0 10px 22px rgba(237,93,145,.3); }
+  button:active { transform:scale(.97); }
+  button.alt { color:#914765; background:#ffe5ef; box-shadow:none; border:1px solid #ffd0e0; }
+  .note { margin-top:22px; color:#b47b91; font-size:12px; letter-spacing:.4px; }
+  .progress { display:flex; justify-content:center; gap:7px; margin:18px 0 0; }
+  .dot { width:7px; height:7px; border-radius:50%; background:#f3c4d5; }
+  .dot.on { background:#ed6b99; transform:scale(1.35); }
+  .letter { background:#fff2f7; border:1px dashed #f3a6c1; padding:17px; border-radius:18px; margin-top:14px; }
+  .letter p { font-size:16px; }
+  .tiny { font-size:13px; color:#a45b79; margin-top:12px; }
+  .pop { position:fixed; z-index:5; pointer-events:none; animation:pop 1.6s ease-out forwards; font-size:25px; }
+  @keyframes pop { 0%{opacity:0;transform:translateY(0) scale(.4) rotate(0)} 15%{opacity:1} 100%{opacity:0;transform:translateY(-180px) scale(1.5) rotate(25deg)} }
+  @media(prefers-reduced-motion:reduce) { *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important} }
+</style>
+</head>
+<body>
+<main class="card" aria-live="polite">
+  <div class="topline">a tiny delivery from my heart</div>
+  <div class="art" id="art">💌</div>
+  <h1 id="heading">Psst… open this, please?</h1>
+  <p id="message">I made a tiny something for you. It contains approximately 87% affection and 13% shameless cuteness.</p>
+  <div class="buttons" id="buttons">
+    <button onclick="firstYes()">Open it 💗</button>
+    <button class="alt" onclick="peek()">Not now 🙈</button>
+  </div>
+  <div class="progress" id="progress">
+    <span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  </div>
+  <div class="note">hand-delivered with extra hearts ✨</div>
+</main>
+<script>
+const heading = document.getElementById("heading");
+const message = document.getElementById("message");
+const art = document.getElementById("art");
+const buttons = document.getElementById("buttons");
+const dots = [...document.querySelectorAll(".dot")];
+
+function step(n) {
+  dots.forEach((dot, index) => dot.classList.toggle("on", index === n));
+}
+function setButtons(items) {
+  buttons.innerHTML = "";
+  items.forEach(item => {
+    const button = document.createElement("button");
+    button.textContent = item.text;
+    if (item.alt) button.className = "alt";
+    button.addEventListener("click", item.action);
+    buttons.appendChild(button);
+  });
+}
+function hearts() {
+  const symbols = ["💗","💕","💖","✨","💘","🌸"];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement("span");
+    el.className = "pop";
+    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    el.style.left = (5 + Math.random() * 90) + "vw";
+    el.style.top = (48 + Math.random() * 38) + "vh";
+    el.style.animationDelay = (Math.random() * .35) + "s";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+  }
+}
+function floatingDecorations() {
+  const symbols = ["♡","✦","💕","✧"];
+  for (let i = 0; i < 14; i++) {
+    const el = document.createElement("span");
+    el.className = "floaty";
+    el.textContent = symbols[i % symbols.length];
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.fontSize = (15 + Math.random() * 15) + "px";
+    el.style.animationDuration = (10 + Math.random() * 12) + "s";
+    el.style.animationDelay = (-Math.random() * 18) + "s";
+    document.body.appendChild(el);
+  }
+}
+function firstYes() {
+  step(1); art.textContent = "🥺👉👈";
+  heading.textContent = "Yay, you opened it!";
+  message.textContent = "Okay, tiny important question before the surprise… are you angry with me, babe?";
+  setButtons([
+    {text:"Yes 😤", action:() => angry(true)},
+    {text:"Nope 😇", alt:true, action:() => angry(false)}
+  ]);
+  hearts();
+}
+function peek() {
+  art.textContent = "👀💌";
+  heading.textContent = "It's a very cute thing, promise!";
+  message.textContent = "Just one little tap? The envelope is doing its best puppy eyes right now.";
+  setButtons([
+    {text:"Okay, open it 💗", action:firstYes},
+    {text:"I'm still peeking 🙈", alt:true, action:peekAgain}
+  ]);
+}
+function peekAgain() {
+  art.textContent = "🐶";
+  heading.textContent = "Puppy-eyes department reporting for duty.";
+  message.textContent = "No pressure, though. This little surprise will be right here whenever you want it.";
+  setButtons([
+    {text:"Fine, I'll open it 😂", action:firstYes},
+    {text:"Back to the beginning", alt:true, action:reset}
+  ]);
+}
+function angry(isAngry) {
+  step(2); art.textContent = isAngry ? "🥹💗" : "🥰";
+  heading.textContent = isAngry ? "I had a feeling, babe…" : "Phew! My heart can unclench a little.";
+  message.textContent = isAngry
+    ? "I know I made you angry, babe. I'm genuinely sorry. But wait… I have something for you. Will you accept this tiny peace offering?"
+    : "Still, I have a tiny something for you, because you deserve a little sweetness. Will you take it?";
+  setButtons([
+    {text:"Yes, show me! 💌", action:showLetter},
+    {text:"No 🙄", alt:true, action:tease}
+  ]);
+}
+function tease() {
+  art.textContent = "😳";
+  heading.textContent = "No? Are you suuure?";
+  message.textContent = "The surprise is blushing. It says it came all this way just to make you smile. One more chance?";
+  setButtons([
+    {text:"Okay, yes 😂", action:showLetter},
+    {text:"Still no, not yet", alt:true, action:() => {
+      art.textContent = "🫶";
+      heading.textContent = "Okay, I'll behave. 🤍";
+      message.textContent = "No rush. You can open it whenever you feel like it.";
+      setButtons([
+        {text:"I'm ready now", action:showLetter},
+        {text:"Start over", alt:true, action:reset}
+      ]);
+    }}
+  ]);
+}
+function showLetter() {
+  step(3); art.textContent = "💝";
+  heading.textContent = "A little note, just for you";
+  message.innerHTML = "";
+  const box = document.createElement("div");
+  box.className = "letter";
+  const para = document.createElement("p");
+  para.textContent = "I know I made you angry, babe, and I'm genuinely sorry. I wish I could rewind the moment and do better. You mean a lot to me, and I don't want a little storm to take away our sunshine. So… come home, babe. I'm waiting for you, with a very big sorry, a softer conversation, and approximately a million hugs (redeemable only if you want them). Please मान जाओ. ❤️";
+  const small = document.createElement("div");
+  small.className = "tiny";
+  small.textContent = "P.S. I have officially submitted my application for one smile.";
+  box.append(para, small);
+  message.appendChild(box);
+  setButtons([
+    {text:"Okay, let's make peace 😌", action:happyEnding},
+    {text:"I need a little time 🤍", alt:true, action:timeEnding}
+  ]);
+  hearts();
+}
+function happyEnding() {
+  art.textContent = "🥳💞";
+  heading.textContent = "BREAKING NEWS: HOPE IS ALIVE!";
+  message.textContent = "A tiny celebration has been approved! Come home, babe. We'll talk, laugh, and make peace. I'll bring the affection; you just bring yourself. 💗";
+  setButtons([
+    {text:"One more shower of hearts!", action:hearts},
+    {text:"Replay the surprise ↻", alt:true, action:reset}
+  ]);
+  hearts();
+}
+function timeEnding() {
+  art.textContent = "🫶";
+  heading.textContent = "Okay, take your time.";
+  message.textContent = "I mean it when I say I'm sorry. No countdown, no pressure. Whenever you're ready, I'd love to listen, talk things through, and make things better. ❤️";
+  setButtons([
+    {text:"I'll come back to the note", action:showLetter},
+    {text:"Start from the beginning", alt:true, action:reset}
+  ]);
+}
+function reset() {
+  step(0); art.textContent = "💌";
+  heading.textContent = "Psst… open this, please?";
+  message.textContent = "I made a tiny something for you. It contains approximately 87% affection and 13% shameless cuteness.";
+  setButtons([
+    {text:"Open it 💗", action:firstYes},
+    {text:"Not now 🙈", alt:true, action:peek}
+  ]);
+}
+floatingDecorations();
+</script>
+</body>
+</html>
